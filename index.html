@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuxeStay Hotel</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    // ── EmailJS Init ──────────────────────────────────────────────
+    // Replace YOUR_PUBLIC_KEY with your EmailJS public key
+    (function () { emailjs.init({ publicKey: 'YOUR_PUBLIC_KEY' }); })();
+  </script>
+  <!-- Firebase SDK (v10 modular via CDN compat build) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // ── Firebase Init ─────────────────────────────────────────────
+    // Replace every value below with your own project's config
+    // (Firebase Console → Project Settings → Your apps → SDK setup)
+   // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBBNoTDH3Zw17DN4I2mw5JTapFC2znN2Gk",
+  authDomain: "hotelproject-c2532.firebaseapp.com",
+  projectId: "hotelproject-c2532",
+  storageBucket: "hotelproject-c2532.firebasestorage.app",
+  messagingSenderId: "691570315477",
+  appId: "1:691570315477:web:b0acb1fc4948b636d8925c",
+  measurementId: "G-TLGWMXYQG7"
+};
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== LOADER ===== -->
+<div id="loader">
+  <div class="spinner"></div>
+  <p class="loader-text">LuxeStay Hotel</p>
+</div>
+
+<!-- ===== CUSTOM CURSOR ===== -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="#home" class="nav-logo"> LuxeStay Hotel</a>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#rooms">Rooms</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#booking">Booking</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#admin">Admin</a></li>
+    </ul>
+    <button class="dark-toggle" id="darkToggle" aria-label="Toggle dark mode">🌙</button>
+  </div>
+</nav>
+
+<!-- ===== HERO SECTION ===== -->
+<section id="home" class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tagline">Experience Luxury Like Never Before</p>
+    <h1 class="hero-title">Welcome to<br><span>LuxeStay Hotel</span></h1>
+    <p class="hero-sub">Where every stay becomes an unforgettable memory. Discover world-class comfort, elegance, and hospitality.</p>
+    <div class="hero-btns">
+      <a href="#booking" class="btn btn-primary">Book Now</a>
+      <a href="#rooms" class="btn btn-outline">Explore Rooms</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <span>Scroll Down</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ===== ROOM HIGHLIGHTS ===== -->
+<section id="room-highlights" class="section room-highlights">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Our Accommodations</p>
+      <h2 class="section-title">Room Highlights</h2>
+      <p class="section-sub">Choose from our carefully curated selection of rooms designed for your comfort.</p>
+    </div>
+    <div class="cards-grid">
+      <!-- Single Room -->
+      <div class="room-card" data-room="single">
+        <div class="card-img">
+          <img src="./images/room1.jpeg" alt="Single Room" class="card-img-photo" />
+          <span class="card-img-label">Single Room</span>
+          <div class="card-badge">Popular</div>
+        </div>
+        <div class="card-body">
+          <h3>Single Room</h3>
+          <p class="card-price">5000 PKR <span>/night</span></p>
+          <p class="card-desc">Cozy and comfortable room perfect for solo travelers with all essential amenities.</p>
+          <p class="rooms-left" id="hl-single-left">5 rooms left</p>
+          <a href="#booking" class="btn btn-primary btn-sm" onclick="selectRoom('Single Room')">Book Now</a>
+        </div>
+      </div>
+      <!-- Double Room -->
+      <div class="room-card" data-room="double">
+        <div class="card-img">
+          <img src="./images/image.png" alt="Double Room" class="card-img-photo" />
+          <span class="card-img-label">Double Room</span>
+        </div>
+        <div class="card-body">
+          <h3>Double Room</h3>
+          <p class="card-price">9999 PKR <span>/night</span></p>
+          <p class="card-desc">Spacious room with a king-size bed, ideal for couples seeking a romantic getaway.</p>
+          <p class="rooms-left" id="hl-double-left">3 rooms left</p>
+          <a href="#booking" class="btn btn-primary btn-sm" onclick="selectRoom('Double Room')">Book Now</a>
+        </div>
+      </div>
+      <!-- Deluxe Room -->
+      <div class="room-card" data-room="deluxe">
+        <div class="card-img">
+          <img src="images/rom3.avif" alt="Deluxe Room" class="card-img-photo" />
+          <span class="card-img-label">Deluxe Room</span>
+          <div class="card-badge gold">Best Value</div>
+        </div>
+        <div class="card-body">
+          <h3>Deluxe Room</h3>
+          <p class="card-price">14999 PKR <span>/night</span></p>
+          <p class="card-desc">Premium room with stunning city views, luxury furnishings, and exclusive amenities.</p>
+          <p class="rooms-left" id="hl-deluxe-left">2 rooms left</p>
+          <a href="#booking" class="btn btn-primary btn-sm" onclick="selectRoom('Deluxe Room')">Book Now</a>
+        </div>
+      </div>
+      <!-- Suite Room -->
+      <div class="room-card" data-room="suite">
+        <div class="card-img">
+          <img src="./images/room4.jpeg" alt="Suite Room" class="card-img-photo" />
+          <span class="card-img-label">Suite Room</span>
+          <div class="card-badge luxury">Luxury</div>
+        </div>
+        <div class="card-body">
+          <h3>Suite Room</h3>
+          <p class="card-price">24999 PKR <span>/night</span></p>
+          <p class="card-desc">The ultimate luxury experience with a private lounge, jacuzzi, and butler service.</p>
+          <p class="rooms-left" id="hl-suite-left">1 room left</p>
+          <a href="#booking" class="btn btn-primary btn-sm" onclick="selectRoom('Suite Room')">Book Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SERVICES PREVIEW ===== -->
+<section class="section services-preview">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">What We Offer</p>
+      <h2 class="section-title">Our Services</h2>
+    </div>
+    <div class="services-preview-grid">
+      <div class="service-icon-card"><div class="svc-icon">📶</div><h4>Free WiFi</h4></div>
+      <div class="service-icon-card"><div class="svc-icon">🍽️</div><h4>Restaurant</h4></div>
+      <div class="service-icon-card"><div class="svc-icon">🏊</div><h4>Swimming Pool</h4></div>
+      <div class="service-icon-card"><div class="svc-icon">🏋️</div><h4>Gym</h4></div>
+      <div class="service-icon-card"><div class="svc-icon">🅿️</div><h4>Parking</h4></div>
+      <div class="service-icon-card"><div class="svc-icon">🛎️</div><h4>Room Service</h4></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REVIEWS PREVIEW ===== -->
+<section class="section reviews-preview">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Happy Guests</p>
+      <h2 class="section-title">What Our Guests Say</h2>
+    </div>
+    <div class="reviews-preview-grid">
+      <div class="review-card">
+        <div class="review-photo" style="background:linear-gradient(135deg,#667eea,#764ba2);">JD</div>
+        <div class="stars">★★★★★</div>
+        <p>"Absolutely stunning hotel! The staff was incredibly welcoming and the rooms were immaculate."</p>
+        <h5>— Jane Doe</h5>
+      </div>
+      <div class="review-card">
+        <div class="review-photo" style="background:linear-gradient(135deg,#f093fb,#f5576c);">MS</div>
+        <div class="stars">★★★★★</div>
+        <p>"Best hotel experience of my life. The suite was breathtaking and the food was world-class."</p>
+        <h5>— Mark Smith</h5>
+      </div>
+      <div class="review-card">
+        <div class="review-photo" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">AL</div>
+        <div class="stars">★★★★☆</div>
+        <p>"Wonderful stay! The pool area is gorgeous and the gym is fully equipped. Will definitely return."</p>
+        <h5>— Anna Lee</h5>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT INFO STRIP ===== -->
+<section class="contact-strip">
+  <div class="container contact-strip-grid">
+    <div class="contact-strip-item"><span>📞</span><div><strong>Phone</strong><p>[03705140238]</p></div></div>
+    <div class="contact-strip-item"><span>✉️</span><div><strong>Email</strong><p>[ziamudassir17@gmail.com]</p></div></div>
+    <div class="contact-strip-item"><span>📍</span><div><strong>Address</strong><p> Peshawar</p></div></div>
+  </div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about" class="section about-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Our Story</p>
+      <h2 class="section-title">About LuxeStay Hotel</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text">
+        <h3>Our History</h3>
+        <p>Founded in 1995, LuxeStay Hotel has been a beacon of luxury and hospitality for over three decades. What began as a modest boutique hotel has grown into one of the most celebrated luxury destinations in the region. Our commitment to excellence has earned us numerous awards and the loyalty of guests from around the world.</p>
+        <h3>Mission &amp; Vision</h3>
+        <p><strong>Mission:</strong> To provide every guest with an unparalleled experience of comfort, elegance, and personalized service that exceeds expectations.</p>
+        <p><strong>Vision:</strong> To be the world's most beloved luxury hotel brand, setting the standard for hospitality excellence and sustainable tourism.</p>
+      </div>
+      <div class="about-img-placeholder">
+        <img src="./images/hotel.jpeg" alt="Hotel Building" />
+      </div>
+    </div>
+
+    <!-- Staff Cards -->
+    <div class="section-header" style="margin-top:3rem;">
+      <h3 class="section-title" style="font-size:1.8rem;">Meet Our Team</h3>
+    </div>
+    <div class="staff-grid">
+      <div class="staff-card">
+        <div class="staff-photo" style="background:linear-gradient(135deg,#667eea,#764ba2);">GM</div>
+        <h4>Robert Williams</h4>
+        <p>General Manager</p>
+      </div>
+      <div class="staff-card">
+        <div class="staff-photo" style="background:linear-gradient(135deg,#f093fb,#f5576c);">HC</div>
+        <h4>Sophie Laurent</h4>
+        <p>Head Chef</p>
+      </div>
+      <div class="staff-card">
+        <div class="staff-photo" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">CM</div>
+        <h4>James Carter</h4>
+        <p>Concierge Manager</p>
+      </div>
+      <div class="staff-card">
+        <div class="staff-photo" style="background:linear-gradient(135deg,#fa709a,#fee140);">SD</div>
+        <h4>Maria Santos</h4>
+        <p>Spa Director</p>
+      </div>
+    </div>
+
+    <!-- Hotel Gallery Grid -->
+    <div class="section-header" style="margin-top:3rem;">
+      <h3 class="section-title" style="font-size:1.8rem;">Hotel Gallery</h3>
+    </div>
+    <div class="about-gallery-grid">
+      <div class="gallery-placeholder"><img src="./images/looby.jpeg" alt="Lobby" /><span>Lobby</span></div>
+      <div class="gallery-placeholder"><img src="./images/hotel.jpeg" alt="Restaurant" /><span>Restaurant</span></div>
+      <div class="gallery-placeholder"><img src="./images/pool.jpeg" alt="Pool Area" /><span>Pool Area</span></div>
+      <div class="gallery-placeholder"><img src="./images/garden.jpeg" alt="Garden" /><span>Garden</span></div>
+      <div class="gallery-placeholder"><img src="./images/spa.jpeg" alt="Spa" /><span>Spa</span></div>
+      <div class="gallery-placeholder"><img src="./images/event.jpeg" alt="Event Hall" /><span>Event Hall</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ROOMS SECTION (Detailed) ===== -->
+<section id="rooms" class="section rooms-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Accommodations</p>
+      <h2 class="section-title">Our Rooms</h2>
+      <p class="section-sub">Every room is designed with your comfort in mind.</p>
+    </div>
+    <div class="rooms-detailed-grid">
+
+      <!-- Single Room -->
+      <div class="room-detail-card">
+        <div class="room-detail-img">
+          <img src="./images/room1.jpeg" alt="Single Room" class="room-detail-photo" />
+          <div class="room-avail" id="single-avail">5 rooms available</div>
+        </div>
+        <div class="room-detail-body">
+          <div class="room-detail-header">
+            <h3>Single Room</h3>
+            <p class="card-price">5000 PKR <span>/night</span></p>
+          </div>
+          <ul class="room-features">
+            <li>🛏️ Single Bed (Queen)</li>
+            <li>📐 25 m² room size</li>
+            <li>📶 Free High-Speed WiFi</li>
+            <li>❄️ Air Conditioning</li>
+            <li>📺 55" Smart TV</li>
+            <li>☕ Coffee Maker</li>
+            <li>🛁 Private Bathroom</li>
+            <li>🔒 In-room Safe</li>
+          </ul>
+          <a href="#booking" class="btn btn-primary" onclick="selectRoom('Single Room')">Book Now</a>
+        </div>
+      </div>
+
+      <!-- Double Room -->
+      <div class="room-detail-card">
+        <div class="room-detail-img">
+          <img src="./images/image.png" alt="Double Room" class="room-detail-photo" />
+          <div class="room-avail" id="double-avail">3 rooms available</div>
+        </div>
+        <div class="room-detail-body">
+          <div class="room-detail-header">
+            <h3>Double Room</h3>
+            <p class="card-price">9999 PKR <span>/night</span></p>
+          </div>
+          <ul class="room-features">
+            <li>🛏️ King-Size Bed</li>
+            <li>📐 35 m² room size</li>
+            <li>📶 Free High-Speed WiFi</li>
+            <li>❄️ Air Conditioning</li>
+            <li>📺 65" Smart TV</li>
+            <li>🍷 Mini Bar</li>
+            <li>🛁 Jacuzzi Bathtub</li>
+            <li>🌅 City View Balcony</li>
+          </ul>
+          <a href="#booking" class="btn btn-primary" onclick="selectRoom('Double Room')">Book Now</a>
+        </div>
+      </div>
+
+      <!-- Deluxe Room -->
+      <div class="room-detail-card">
+        <div class="room-detail-img">
+          <img src="./images/rom3.avif" alt="Deluxe Room" class="room-detail-photo" />
+          <div class="room-avail" id="deluxe-avail">2 rooms available</div>
+        </div>
+        <div class="room-detail-body">
+          <div class="room-detail-header">
+            <h3>Deluxe Room</h3>
+            <p class="card-price">14999 PKR <span>/night</span></p>
+          </div>
+          <ul class="room-features">
+            <li>🛏️ Super King Bed</li>
+            <li>📐 50 m² room size</li>
+            <li>📶 Dedicated WiFi Line</li>
+            <li>❄️ Climate Control</li>
+            <li>📺 75" Smart TV</li>
+            <li>🍷 Premium Mini Bar</li>
+            <li>🛁 Rain Shower + Jacuzzi</li>
+            <li>🌅 Panoramic View</li>
+          </ul>
+          <a href="#booking" class="btn btn-primary" onclick="selectRoom('Deluxe Room')">Book Now</a>
+        </div>
+      </div>
+
+      <!-- Suite Room -->
+      <div class="room-detail-card">
+        <div class="room-detail-img">
+          <img src="images/room4.jpeg" alt="Suite Room" class="room-detail-photo" />
+          <div class="room-avail" id="suite-avail">1 room available</div>
+        </div>
+        <div class="room-detail-body">
+          <div class="room-detail-header">
+            <h3>Suite Room</h3>
+            <p class="card-price">24999 PKR <span>/night</span></p>
+          </div>
+          <ul class="room-features">
+            <li>🛏️ Presidential King Bed</li>
+            <li>📐 120 m² suite size</li>
+            <li>📶 Dedicated Fiber WiFi</li>
+            <li>❄️ Smart Climate System</li>
+            <li>📺 85" Smart TV + Home Theater</li>
+            <li>🍷 Full Bar + Butler Service</li>
+            <li>🛁 Private Jacuzzi + Sauna</li>
+            <li>🌅 Private Terrace + Pool Access</li>
+          </ul>
+          <a href="#booking" class="btn btn-primary" onclick="selectRoom('Suite Room')">Book Now</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== BOOKING SECTION ===== -->
+<section id="booking" class="section booking-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Reserve Your Stay</p>
+      <h2 class="section-title">Book a Room</h2>
+      <p class="section-sub">Fill in the details below and we'll confirm your reservation.</p>
+    </div>
+    <form class="booking-form" id="bookingForm" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="checkin">Check-in Date</label>
+          <input type="date" id="checkin" name="checkin" required />
+        </div>
+        <div class="form-group">
+          <label for="checkout">Check-out Date</label>
+          <input type="date" id="checkout" name="checkout" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="roomType">Room Type</label>
+          <select id="roomType" name="roomType" required>
+            <option value="">-- Select Room --</option>
+            <option value="Single Room">Single Room (5000/night)</option>
+            <option value="Double Room">Double Room (9999/night)</option>
+            <option value="Deluxe Room">Deluxe Room (14999/night)</option>
+            <option value="Suite Room">Suite Room (24999/night)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="guests">Number of Guests</label>
+          <input type="number" id="guests" name="guests" min="1" max="10" placeholder="e.g. 2" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="fullName" placeholder="Your full name" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="your@email.com" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" placeholder="+1 234 567 8900" required />
+        </div>
+        <div class="form-group">
+          <label for="payment">Payment Option</label>
+          <select id="payment" name="payment" required>
+            <option value="">-- Select Payment --</option>
+            <option value="Credit Card">💳 Credit Card</option>
+            <option value="PayPal">🅿️ PayPal</option>
+            <option value="Cash">💵 Cash</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="bookingAvailMsg"></div>
+      <button type="submit" class="btn btn-primary btn-full">Confirm Booking</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== SERVICES SECTION (Detailed) ===== -->
+<section id="services" class="section services-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Amenities</p>
+      <h2 class="section-title">Hotel Services</h2>
+      <p class="section-sub">We offer a wide range of services to make your stay perfect.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">📶</div>
+        <h3>Free WiFi</h3>
+        <p>Stay connected with our complimentary high-speed fiber internet available throughout the hotel, including all rooms, lobby, restaurant, and pool area.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🍽️</div>
+        <h3>Restaurant</h3>
+        <p>Our award-winning restaurant serves international and local cuisine prepared by world-class chefs. Open for breakfast, lunch, and dinner daily.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🏊</div>
+        <h3>Swimming Pool</h3>
+        <p>Relax in our stunning outdoor infinity pool with panoramic views. Heated year-round with poolside bar service and professional lifeguards.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🏋️</div>
+        <h3>Fitness Center</h3>
+        <p>Stay fit with our state-of-the-art gym featuring the latest equipment, personal trainers, yoga classes, and a dedicated wellness studio.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🅿️</div>
+        <h3>Valet Parking</h3>
+        <p>Complimentary secure parking for all guests with 24/7 valet service. EV charging stations available. Underground parking for added security.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🛎️</div>
+        <h3>Room Service</h3>
+        <p>24/7 in-room dining service with a full menu available at any hour. From midnight snacks to full gourmet meals delivered to your door.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY SECTION ===== -->
+<section id="gallery" class="section gallery-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Visual Tour</p>
+      <h2 class="section-title">Photo Gallery</h2>
+      <p class="section-sub">Take a visual tour of our beautiful property.</p>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item" data-label="Hotel Exterior" onclick="openLightbox(this)">
+        <img src="images/hotel.jpeg" alt="Hotel Exterior" />
+        <span>Hotel Exterior</span>
+      </div>
+      <div class="gallery-item" data-label="Lobby" onclick="openLightbox(this)">
+        <img src="./images/looby.jpeg" alt="Lobby" />
+        <span>Lobby</span>
+      </div>
+      <div class="gallery-item" data-label="Restaurant" onclick="openLightbox(this)">
+        <img src="./images/hotel.jpeg" alt="Restaurant" />
+        <span>Restaurant</span>
+      </div>
+      <div class="gallery-item" data-label="Pool" onclick="openLightbox(this)">
+        <img src="./images/pool.jpeg" alt="Pool" />
+        <span>Pool</span>
+      </div>
+      <div class="gallery-item" data-label="Single Room" onclick="openLightbox(this)">
+        <img src="./images/room1.jpeg" alt="Single Room" />
+        <span>Single Room</span>
+      </div>
+      <div class="gallery-item" data-label="Double Room" onclick="openLightbox(this)">
+        <img src="./images/image.png" alt="Double Room" />
+        <span>Double Room</span>
+      </div>
+      <div class="gallery-item" data-label="Deluxe Room" onclick="openLightbox(this)">
+        <img src="./images/rom3.avif" alt="Deluxe Room" />
+        <span>Deluxe Room</span>
+      </div>
+      <div class="gallery-item" data-label="Suite" onclick="openLightbox(this)">
+        <img src="./images/suite.jpeg" alt="Suite" />
+        <span>Suite</span>
+      </div>
+      <div class="gallery-item" data-label="Event Hall" onclick="openLightbox(this)">
+        <img src="./images/event.jpeg" alt="Event Hall" />
+        <span>Event Hall</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox Overlay -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-content">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <div class="lightbox-img" id="lightboxImg"></div>
+    <p class="lightbox-label" id="lightboxLabel"></p>
+  </div>
+</div>
+
+<!-- ===== REVIEWS SECTION ===== -->
+<section id="reviews" class="section reviews-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Testimonials</p>
+      <h2 class="section-title">Guest Reviews</h2>
+    </div>
+
+    <!-- Carousel -->
+    <div class="reviews-carousel-wrapper">
+      <div class="reviews-carousel" id="reviewsCarousel">
+        <div class="testimonial-card active">
+          <div class="stars">★★★★★</div>
+          <p>"An absolutely magical experience. The suite was beyond our expectations — the private terrace with city views was breathtaking. The butler service was impeccable."</p>
+          <div class="reviewer"><div class="reviewer-photo" style="background:linear-gradient(135deg,#667eea,#764ba2);">JD</div><div><strong>Jane Doe</strong><span>March 2025</span></div></div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"We celebrated our anniversary here and it was perfect. The restaurant food was world-class, the spa was relaxing, and the staff remembered our names every day."</p>
+          <div class="reviewer"><div class="reviewer-photo" style="background:linear-gradient(135deg,#f093fb,#f5576c);">MS</div><div><strong>Mark Smith</strong><span>February 2025</span></div></div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★☆</div>
+          <p>"Great hotel with excellent facilities. The pool area is gorgeous and the gym is fully equipped. The only minor issue was slow check-in, but everything else was perfect."</p>
+          <div class="reviewer"><div class="reviewer-photo" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">AL</div><div><strong>Anna Lee</strong><span>January 2025</span></div></div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"LuxeStay is truly a 5-star experience. From the moment we arrived, we were treated like royalty. The deluxe room was spacious and beautifully decorated."</p>
+          <div class="reviewer"><div class="reviewer-photo" style="background:linear-gradient(135deg,#43e97b,#38f9d7);">RJ</div><div><strong>Robert Johnson</strong><span>December 2024</span></div></div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"I travel frequently for business and LuxeStay is my go-to hotel. The WiFi is fast, the beds are incredibly comfortable, and the breakfast buffet is outstanding."</p>
+          <div class="reviewer"><div class="reviewer-photo" style="background:linear-gradient(135deg,#fa709a,#fee140);">SC</div><div><strong>Sarah Chen</strong><span>November 2024</span></div></div>
+        </div>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+
+    <!-- Feedback Form -->
+    <div class="feedback-form-wrapper">
+      <h3>Leave Your Feedback</h3>
+      <form class="feedback-form" id="feedbackForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fbName">Your Name</label>
+            <input type="text" id="fbName" placeholder="Full name" required />
+          </div>
+          <div class="form-group">
+            <label for="fbEmail">Email</label>
+            <input type="email" id="fbEmail" placeholder="your@email.com" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fbRating">Rating</label>
+          <select id="fbRating" required>
+            <option value="">-- Select Rating --</option>
+            <option value="5">★★★★★ Excellent</option>
+            <option value="4">★★★★☆ Very Good</option>
+            <option value="3">★★★☆☆ Good</option>
+            <option value="2">★★☆☆☆ Fair</option>
+            <option value="1">★☆☆☆☆ Poor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fbMessage">Your Review</label>
+          <textarea id="fbMessage" rows="4" placeholder="Share your experience..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT SECTION ===== -->
+<section id="contact" class="section contact-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Get In Touch</p>
+      <h2 class="section-title">Contact Us</h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info-col">
+        <div class="contact-info-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <h4>Phone</h4>
+            <p>[+923705140238]</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <h4>Email</h4>
+            <p>[ziamudassir17@gmail.com]</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <h4>Address</h4>
+            <p>[Peshawar]</p>
+          </div>
+        </div>
+        <!-- Google Maps Embed — paste your embed src URL below -->
+        <div class="map-wrapper">
+          <iframe
+            id="googleMap"
+            class="google-map-iframe"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d211749.53155833035!2d71.40065355982459!3d33.9774679287406!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38d917b90f0e79cf%3A0xa816b2637558a412!2sPeshawar%2C%20Pakistan!5e0!3m2!1sen!2s!4v1778689188450!5m2!1sen!2s"
+            width="100%"
+            height="100%"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Hotel Location — Peshawar, Pakistan"
+          ></iframe>
+        </div>
+      </div>
+      <div class="contact-form-col">
+        <form class="contact-form" id="contactForm" novalidate>
+          <div class="form-group">
+            <label for="ctName">Full Name</label>
+            <input type="text" id="ctName" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label for="ctEmail">Email</label>
+            <input type="email" id="ctEmail" placeholder="your@email.com" required />
+          </div>
+          <div class="form-group">
+            <label for="ctSubject">Subject</label>
+            <input type="text" id="ctSubject" placeholder="How can we help?" required />
+          </div>
+          <div class="form-group">
+            <label for="ctMessage">Message</label>
+            <textarea id="ctMessage" rows="5" placeholder="Write your message here..." required></textarea>
+          </div>
+          <p class="form-status" id="contactStatus"></p>
+          <button type="submit" class="btn btn-primary btn-full" id="contactSubmitBtn">
+            <span class="btn-text">Send Message</span>
+            <span class="btn-spinner" style="display:none;">Sending…</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ADMIN PANEL SECTION ===== -->
+<section id="admin" class="section admin-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Staff Only</p>
+      <h2 class="section-title">Admin Panel</h2>
+    </div>
+
+    <!-- Admin Login Gate -->
+    <div class="admin-login" id="adminLogin">
+      <div class="admin-login-card">
+        <div class="admin-login-icon">🔐</div>
+        <h3>Admin Login</h3>
+        <p>Enter your credentials to access the admin panel.</p>
+        <form id="adminLoginForm" novalidate>
+          <div class="form-group">
+            <label for="adminUser">Username</label>
+            <input type="text" id="adminUser" placeholder="admin" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPass">Password</label>
+            <input type="password" id="adminPass" placeholder="••••••••" required />
+          </div>
+          <p class="admin-error" id="adminError"></p>
+          <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard (hidden until login) -->
+    <div class="admin-dashboard" id="adminDashboard" style="display:none;">
+      <div class="admin-header-bar">
+        <span>👋 Welcome, Admin</span>
+        <button class="btn btn-outline btn-sm" onclick="adminLogout()">Logout</button>
+      </div>
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchTab('rooms')">🏨 Manage Rooms</button>
+        <button class="tab-btn" onclick="switchTab('bookings')">📋 Manage Bookings</button>
+        <button class="tab-btn" onclick="switchTab('customers')">👥 Manage Customers</button>
+        <button class="tab-btn" onclick="switchTab('payments')">💳 Payment Records</button>
+      </div>
+
+      <!-- Tab: Rooms -->
+      <div class="tab-content active" id="tab-rooms">
+        <div class="tab-toolbar">
+          <h4>Room Management</h4>
+          <button class="btn btn-primary btn-sm" onclick="addAdminRow('roomsTable')">+ Add Room</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="admin-table" id="roomsTable">
+            <thead><tr><th>ID</th><th>Room Type</th><th>Price</th><th>Status</th><th>Floor</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>101</td><td>Single Room</td><td>$89/night</td><td><span class="badge available">Available</span></td><td>1st</td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>201</td><td>Double Room</td><td>$129/night</td><td><span class="badge available">Available</span></td><td>2nd</td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>301</td><td>Deluxe Room</td><td>$199/night</td><td><span class="badge booked">Booked</span></td><td>3rd</td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>401</td><td>Suite Room</td><td>$349/night</td><td><span class="badge available">Available</span></td><td>4th</td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Bookings -->
+      <div class="tab-content" id="tab-bookings">
+        <div class="tab-toolbar">
+          <h4>Booking Management</h4>
+          <button class="btn btn-primary btn-sm" onclick="addAdminRow('bookingsTable')">+ Add Booking</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="admin-table" id="bookingsTable">
+            <thead><tr><th>Booking ID</th><th>Guest Name</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>#B001</td><td>Jane Doe</td><td>Suite Room</td><td>2025-07-10</td><td>2025-07-15</td><td><span class="badge available">Confirmed</span></td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>#B002</td><td>Mark Smith</td><td>Double Room</td><td>2025-07-12</td><td>2025-07-14</td><td><span class="badge booked">Pending</span></td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>#B003</td><td>Anna Lee</td><td>Deluxe Room</td><td>2025-07-20</td><td>2025-07-25</td><td><span class="badge available">Confirmed</span></td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Customers -->
+      <div class="tab-content" id="tab-customers">
+        <div class="tab-toolbar">
+          <h4>Customer Management</h4>
+          <button class="btn btn-primary btn-sm" onclick="addAdminRow('customersTable')">+ Add Customer</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="admin-table" id="customersTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Total Stays</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>C001</td><td>Jane Doe</td><td>jane@email.com</td><td>+1 555 0101</td><td>3</td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>C002</td><td>Mark Smith</td><td>mark@email.com</td><td>+1 555 0202</td><td>1</td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>C003</td><td>Anna Lee</td><td>anna@email.com</td><td>+1 555 0303</td><td>5</td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Payments -->
+      <div class="tab-content" id="tab-payments">
+        <div class="tab-toolbar">
+          <h4>Payment Records</h4>
+          <button class="btn btn-primary btn-sm" onclick="addAdminRow('paymentsTable')">+ Add Record</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="admin-table" id="paymentsTable">
+            <thead><tr><th>Payment ID</th><th>Guest</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>#P001</td><td>Jane Doe</td><td>$1,745</td><td>Credit Card</td><td>2025-07-10</td><td><span class="badge available">Paid</span></td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>#P002</td><td>Mark Smith</td><td>$258</td><td>PayPal</td><td>2025-07-12</td><td><span class="badge booked">Pending</span></td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+              <tr><td>#P003</td><td>Anna Lee</td><td>$995</td><td>Cash</td><td>2025-07-20</td><td><span class="badge available">Paid</span></td><td><button class="btn-del" onclick="deleteRow(this)">Delete</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- end admin-dashboard -->
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <h3>🏨 LuxeStay Hotel</h3>
+      <p>Where luxury meets comfort. Experience the finest hospitality in the heart of the city.</p>
+      <div class="social-links">
+        <a href="#" aria-label="Facebook">📘</a>
+        <a href="#" aria-label="Twitter">🐦</a>
+        <a href="#" aria-label="Instagram">📸</a>
+        <a href="#" aria-label="YouTube">▶️</a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#rooms">Rooms</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#booking">Book Now</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Free WiFi</a></li>
+        <li><a href="#services">Restaurant</a></li>
+        <li><a href="#services">Swimming Pool</a></li>
+        <li><a href="#services">Fitness Center</a></li>
+        <li><a href="#services">Valet Parking</a></li>
+        <li><a href="#services">Room Service</a></li>
+      </ul>
+    </div>
+    <div class="footer-contact">
+      <h4>Contact Info</h4>
+      <p>📞 [Add your phone number]</p>
+      <p>✉️ [Add your email]</p>
+      <p>📍 [Add your address]</p>
+      <p>🕐 24/7 Front Desk</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 LuxeStay Hotel. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+  </div>
+</footer>
+
+<!-- ===== LIVE CHAT WIDGET ===== -->
+<div class="chat-widget" id="chatWidget">
+  <button class="chat-toggle" id="chatToggle" aria-label="Open live chat">
+    💬
+    <span class="chat-badge">1</span>
+  </button>
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+      <div class="chat-avatar">🏨</div>
+      <div>
+        <strong>LuxeStay Support</strong>
+        <span class="chat-status">● Online</span>
+      </div>
+      <button class="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">
+        <p>👋 Hello! Welcome to LuxeStay Hotel. How can I help you today?</p>
+        <span class="chat-time">Just now</span>
+      </div>
+      <div class="chat-msg bot">
+        <p>You can ask about room availability, pricing, or make a booking!</p>
+        <span class="chat-time">Just now</span>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="handleChatKey(event)" />
+      <button onclick="sendChatMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BACK TO TOP ===== -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+<script src="script.js"></script>
+</body>
+</html>
